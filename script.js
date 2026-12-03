@@ -189,6 +189,30 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Image lightbox modal
+  const lightboxModal = document.getElementById("imageLightboxModal");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  const closeLightboxModal = document.getElementById("closeLightboxModal");
+
+  document.querySelectorAll("[data-lightbox-src]").forEach((card) => {
+    card.addEventListener("click", () => {
+      if (!lightboxModal || !lightboxImg) return;
+      lightboxImg.src = card.getAttribute("data-lightbox-src");
+      const imgEl = card.querySelector("img");
+      lightboxImg.alt = imgEl ? imgEl.alt : "Clinic image";
+      if (lightboxCaption) {
+        lightboxCaption.textContent = card.getAttribute("data-lightbox-caption") || "";
+      }
+      lightboxModal.removeAttribute("hidden");
+      document.body.style.overflow = "hidden";
+    });
+  });
+
+  if (closeLightboxModal) {
+    closeLightboxModal.addEventListener("click", closeModals);
+  }
+
   // Close modals on backdrop click or Escape key
   document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
     backdrop.addEventListener("click", (e) => {
