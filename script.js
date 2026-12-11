@@ -5,9 +5,25 @@ document.addEventListener("DOMContentLoaded", () => {
     yearEl.textContent = new Date().getFullYear();
   }
 
+  // Floating navbar compact state on scroll
+  const siteHeader = document.querySelector(".site-header");
+  if (siteHeader) {
+    const updateHeaderScrollState = () => {
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+    };
+    updateHeaderScrollState();
+    window.addEventListener("scroll", updateHeaderScrollState, { passive: true });
+  }
+
   // Mobile menu toggle
   const menuToggle = document.getElementById("mobileMenuToggle");
   const mobileDrawer = document.getElementById("mobileDrawer");
+
+  function closeMobileDrawer() {
+    if (!menuToggle || !mobileDrawer) return;
+    mobileDrawer.setAttribute("hidden", "");
+    menuToggle.setAttribute("aria-expanded", "false");
+  }
 
   if (menuToggle && mobileDrawer) {
     menuToggle.addEventListener("click", () => {
@@ -16,16 +32,24 @@ document.addEventListener("DOMContentLoaded", () => {
         mobileDrawer.removeAttribute("hidden");
         menuToggle.setAttribute("aria-expanded", "true");
       } else {
-        mobileDrawer.setAttribute("hidden", "");
-        menuToggle.setAttribute("aria-expanded", "false");
+        closeMobileDrawer();
       }
     });
 
     mobileDrawer.querySelectorAll("a, button").forEach((el) => {
-      el.addEventListener("click", () => {
-        mobileDrawer.setAttribute("hidden", "");
-        menuToggle.setAttribute("aria-expanded", "false");
-      });
+      el.addEventListener("click", closeMobileDrawer);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!mobileDrawer.hasAttribute("hidden") && siteHeader && !siteHeader.contains(e.target)) {
+        closeMobileDrawer();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !mobileDrawer.hasAttribute("hidden")) {
+        closeMobileDrawer();
+      }
     });
   }
 
@@ -187,30 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
       closeModals();
       openBookingModal(activeServiceTestValue);
     });
-  }
-
-  // Image lightbox modal
-  const lightboxModal = document.getElementById("imageLightboxModal");
-  const lightboxImg = document.getElementById("lightboxImg");
-  const lightboxCaption = document.getElementById("lightboxCaption");
-  const closeLightboxModal = document.getElementById("closeLightboxModal");
-
-  document.querySelectorAll("[data-lightbox-src]").forEach((card) => {
-    card.addEventListener("click", () => {
-      if (!lightboxModal || !lightboxImg) return;
-      lightboxImg.src = card.getAttribute("data-lightbox-src");
-      const imgEl = card.querySelector("img");
-      lightboxImg.alt = imgEl ? imgEl.alt : "Clinic image";
-      if (lightboxCaption) {
-        lightboxCaption.textContent = card.getAttribute("data-lightbox-caption") || "";
-      }
-      lightboxModal.removeAttribute("hidden");
-      document.body.style.overflow = "hidden";
-    });
-  });
-
-  if (closeLightboxModal) {
-    closeLightboxModal.addEventListener("click", closeModals);
   }
 
   // Close modals on backdrop click or Escape key
